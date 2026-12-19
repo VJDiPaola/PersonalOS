@@ -75,6 +75,8 @@ exports = "exports"
 
 ## Development
 
+PersonalOS runs locally. [GitHub Actions](.github/workflows/ci.yml) tests the CLI on Linux, macOS and Windows. The [Vercel configuration](vercel.json) disables automatic web deployments because the starter has no HTTP entry point.
+
 ```bash
 python -m pip install pytest
 python -m pytest tests -q
