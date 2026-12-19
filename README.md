@@ -1,61 +1,37 @@
 # PersonalOS
 
-A markdown-first personal operating system. Track projects, tasks, decisions, reviews, and more — all in version-controlled markdown with YAML frontmatter.
+I built a Python command-line tool that turns Markdown notes into a project dashboard, a relationship graph and JSON files an AI assistant can read. Change a task once and regenerate all three views. Git keeps the history of what changed.
 
-## What This Is
+[Browse the sample dashboard](views/dashboard.md) · [See a project export](exports/context/per-project/local-habit-tracker.json) · [Explore the CLI](cli/personalos/main.py)
 
-PersonalOS is a public starter template for building your own markdown-based personal dashboard. It provides:
+## Follow one task through the system
 
-- **JSON schemas** for 7 entity types (projects, tasks, tools, contacts, applications, decisions, reviews)
-- **A CLI** (`personalos`) for validation, scaffolding, and generation
-- **Generated dashboards** — human-readable markdown views
-- **AI context exports** — structured JSON for feeding to LLMs
-- **Relationship graphs** — Mermaid diagrams of entity connections
-- **Tests and CI** — schema validation, golden tests, and staleness checks
+The fictional [Local Habit Tracker](entities/projects/local-habit-tracker.md) has a task called [Design Habit Tracker Schema](entities/tasks/design-habit-tracker-schema.md). Its YAML header stores the project ID and status. The rest of the file is free-form design notes.
 
-## Quick Start
+1. The [validator](cli/personalos/validator.py) checks the structured fields against [JSON schemas](schema/).
+2. The [generators](cli/personalos/generators.py) group the task under its project on the dashboard, draw the link in [Mermaid](views/graph.mmd) and include the task in the project's JSON.
+3. [Golden tests](tests/test_golden.py) compare generated results with saved examples. [CI](.github/workflows/) also rebuilds the checked-in views and flags stale files.
+
+## Try it locally
+
+Use Python 3.10 or later in a virtual environment. The starter includes fictional records.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PersonalOS.git
+git clone https://github.com/VJDiPaola/PersonalOS.git
 cd PersonalOS
-pip install -e .
-```
-
-### Create an entity
-
-```bash
-personalos new project "My Project"
-```
-
-### Validate everything
-
-```bash
+python -m pip install -e .
 personalos validate
-```
-
-### Generate dashboard, exports, and graph
-
-```bash
 personalos generate all
+personalos check
 ```
 
-## Architecture
+Change `status: todo` to `status: in_progress` in the [sample task](entities/tasks/design-habit-tracker-schema.md). Run `personalos diff` to preview the change, then `personalos generate all` to write it. Edit the source records in `entities/`. PersonalOS rebuilds `views/` and `exports/`.
 
-```text
-schema/         → JSON Schema contracts (shared base + per-entity)
-entities/       → Canonical markdown records (source of truth)
-views/          → Generated dashboard and relationship graph
-exports/        → Generated AI context and JSON exports
-cli/            → CLI source (Python + Typer)
-tests/          → Schema, CLI, and golden tests
-docs/           → Architecture, schema reference, quickstart
-```
+To start a project of your own, run `personalos new project "My Project"`. Keep real personal records and their exports in a private copy.
 
-Source lives in `entities/`. Generated output lives in `views/` and `exports/`. Schemas in `schema/` define the contracts.
+## Record types
 
-## Entity Types
-
-| Type | Prefix | Lifecycle States |
+| Type | Prefix | Lifecycle states |
 |------|--------|------------------|
 | Project | `prj_` | idea → active → building → deploy_ready → shipped → reviewed → archived |
 | Task | `tsk_` | todo → in_progress → blocked → done → archived |
@@ -65,7 +41,7 @@ Source lives in `entities/`. Generated output lives in `views/` and `exports/`. 
 | Decision | `dec_` | open → decided → revisited → archived |
 | Review | `rev_` | draft → published → archived |
 
-## CLI Commands
+## CLI commands
 
 ```text
 personalos init              Scaffold directory structure
@@ -97,13 +73,14 @@ views = "views"
 exports = "exports"
 ```
 
-## Documentation
+## Development
 
-- [Architecture](docs/architecture.md) — system design and separation of concerns
-- [Schema Reference](docs/schema.md) — field definitions for all entity types
-- [Quickstart](docs/quickstart.md) — step-by-step setup guide
-- [Blueprint](docs/blueprint.md) — original design goals and principles
-- [Contributing](CONTRIBUTING.md) — how to add entities and run tests
+```bash
+python -m pip install pytest
+python -m pytest tests -q
+```
+
+[Architecture](docs/architecture.md) · [Schema reference](docs/schema.md) · [Quickstart](docs/quickstart.md) · [Design goals](docs/blueprint.md) · [Contributing](CONTRIBUTING.md)
 
 ## License
 
